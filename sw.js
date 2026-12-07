@@ -1,5 +1,5 @@
 // Befo Gymo service worker: stale-while-revalidate so it opens instantly (even offline at the gym)
-const CACHE = 'befogymo-v1';
+const CACHE = 'befogymo-v2';
 const ASSETS = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   './css/base.css', './css/onboarding.css', './css/workout.css', './css/home.css',
   './js/core.js', './js/onboarding.js', './js/workout.js', './js/home.js'];

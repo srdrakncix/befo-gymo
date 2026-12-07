@@ -38,7 +38,7 @@
       { id: 'warmup', kind: 'warmup', icon: '🕯️', spell: 'Lumos', name: 'Isınma',
         detail: 'Hafif bisiklet, kalça köprüsü, vücut ağırlığıyla sumo squat, yan adım', dur: '10 dk' },
       { id: 'sumo', num: '1', spell: 'Wingardium Leviosa', name: 'Sumo squat', sets: 3, reps: [8, 12], rest: 120, restLabel: '2 dk',
-        target: 'Kalça, iç bacak, ön bacak', note: 'Bench’e, dumbbell ile. Dizi zorlayabilir.', video: 'NGDJPdDqK_k' },
+        target: 'Kalça, iç bacak, ön bacak', note: 'Bench’e, dumbbell ile. Dizi zorlayabilir.', video: 'gUm3RJfZhqY' },
       { id: 'hipthrust', num: '2', spell: 'Ascendio', name: 'Hip thrust', sets: 3, reps: [8, 12], rest: 120, restLabel: '2 dk',
         target: 'Kalça (popo)', note: 'Bel çukurlaşmasın.',
         variants: [ { key: 'makine', label: 'Makine', video: 'UVucPKyQVLU' }, { key: 'barbell', label: 'Barbell', video: '23nVTEiO8iQ' } ] },
