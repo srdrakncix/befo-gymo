@@ -28,7 +28,7 @@
   const restTxt = (sec) => (sec % 60 === 0 ? sec / 60 + ' dk' : BG.fmtClock(sec));
 
   function videosOf(ex, en) {
-    if (ex.video) return [{ label: 'Videoyu izle', video: ex.video }];
+    if (ex.video) return [{ label: 'Videoyu izle', video: ex.video, linkOnly: ex.linkOnly }];
     if (ex.videos) return ex.videos.map((v) => ({ label: v.label, video: v.video }));
     if (ex.variants) {
       const v = ex.variants.find((x) => x.key === en.variant) || ex.variants[0];
@@ -60,7 +60,9 @@
       `<button type="button" class="chip${v.key === en.variant ? ' on' : ''}" data-action="wo-variant" data-ex="${ex.id}" data-key="${v.key}">${esc(v.label)}</button>`).join('')}</div>` : '';
     const vl = videosOf(ex, en);
     const vids = vl.length ? `<div class="wo-vids"><div class="wo-vbtns">${vl.map((v, i) =>
-      `<button type="button" class="wo-vbtn" data-action="wo-video" data-slot="${i}" data-vid="${esc(v.video)}" data-label="${esc(v.label)}">▶ ${esc(v.label)}</button>`).join('')}</div>
+      v.linkOnly
+        ? `<a class="wo-vbtn" href="${esc(BG.ytWatch(v.video))}" target="_blank" rel="noopener">▶ YouTube’da izle ↗</a>`
+        : `<button type="button" class="wo-vbtn" data-action="wo-video" data-slot="${i}" data-vid="${esc(v.video)}" data-label="${esc(v.label)}">▶ ${esc(v.label)}</button>`).join('')}</div>
       ${vl.map(() => '<div class="wo-vslot"></div>').join('')}</div>` : '';
     const n = nextEx(ex);
     const restBtn = ex.rest > 0

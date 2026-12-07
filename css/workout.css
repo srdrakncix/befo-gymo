@@ -40,7 +40,7 @@
 .view-workout .wo-vids{margin:10px 0 0}
 .view-workout .wo-vbtns{display:flex;gap:8px}
 .view-workout .wo-vslot:empty{display:none}
-.view-workout .wo-vbtn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:12px;
+.view-workout .wo-vbtn{text-decoration:none;flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 14px;border-radius:12px;
   border:1.5px solid color-mix(in srgb,var(--primary) 55%,transparent);background:color-mix(in srgb,var(--primary) 6%,transparent);
   font:700 15px var(--ui);color:var(--primary)}
 .view-workout .wo-vbtn.open{background:var(--primary);color:var(--accent);border-color:var(--primary)}
