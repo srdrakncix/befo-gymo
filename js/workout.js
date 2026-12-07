@@ -6,18 +6,7 @@
   const BG = window.BG;
   const esc = BG.esc;
   const A = () => BG.S.active;
-  const RING = 2 * Math.PI * 92; // ring circumference (r=92)
 
-  const QUOTES = [
-    'Derin nefes… Felix Felicis etkisini gösteriyor 🧪',
-    'Bir yudum su iç, iksirler susuz olmaz 💧',
-    'Bir sonraki sete güç topla, Gryffindor kılıcı gibi ⚔️',
-    'Hermione şu an seninle gurur duyuyor 📚',
-    'Snitch’i yakalamaya az kaldı ✨',
-    'Asanı değil, bacaklarını dinlendir 🪄',
-    'Hagrid diyor ki: “Harika gidiyorsun!” 🧡',
-    'Omuzları gevşet, Dementor yok burada 🌙',
-  ];
 
   let refs = {};
   let root = null;
@@ -92,25 +81,22 @@
     return `<div class="wo-rm" id="wo-rest" aria-live="polite" role="dialog" aria-label="Dinlenme modu">
       <div class="wo-rm-run">
         <div class="wo-rm-kicker">✦ Dinlenme Modu ✦</div>
-        <div class="wo-rm-name" id="wo-rest-name"></div>
-        <div class="wo-rm-ring">
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <circle class="bg" cx="100" cy="100" r="92"/>
-            <circle class="fg" id="wo-rest-ring" cx="100" cy="100" r="92" stroke-dasharray="${RING.toFixed(1)}" stroke-dashoffset="0"/>
-          </svg>
-          <div class="wo-rm-time" id="wo-rest-time">0:00</div>
-          <div class="wo-rm-snitch" aria-hidden="true">💛</div>
+        <div class="wo-rm-name"><span id="wo-scene-title"></span> · <span id="wo-rest-name"></span></div>
+        <div class="wo-rm-stage">
+          <canvas id="wo-scene" width="128" height="84" aria-hidden="true"></canvas>
+          <div class="wo-rm-cap" id="wo-scene-cap"></div>
         </div>
-        <p class="wo-rm-quote" id="wo-rest-quote"></p>
-        <div class="wo-rm-adj">
-          <button type="button" data-action="wo-rest-adj" data-d="-15" aria-label="15 saniye azalt">−15 sn</button>
-          <button type="button" data-action="wo-rest-adj" data-d="15" aria-label="15 saniye ekle">+15 sn</button>
+        <div class="wo-rm-time" id="wo-rest-time">0:00</div>
+        <div class="wo-rm-bar" aria-hidden="true"><i id="wo-rest-bar"></i></div>
+        <div class="wo-rm-ctrl">
+          <div class="wo-rm-adj">
+            <button type="button" data-action="wo-rest-adj" data-d="-15" aria-label="15 saniye azalt">−15 sn</button>
+            <button type="button" data-action="wo-rest-adj" data-d="15" aria-label="15 saniye ekle">+15 sn</button>
+          </div>
+          <button type="button" class="btn block wo-rm-skip" data-action="wo-rest-skip">Dinlenmeyi bitir</button>
         </div>
-        <button type="button" class="btn block wo-rm-skip" data-action="wo-rest-skip">Dinlenmeyi bitir</button>
+        <button type="button" class="btn block big wo-rm-go" data-action="wo-rest-skip">Hazırsın! ⚡ Sıradaki sete</button>
       </div>
-      <button type="button" class="wo-rm-ready" data-action="wo-rest-skip">
-        <span class="big">Hazırsın! ⚡</span><span>Sıradaki sete geç, ${esc(BG.name())} 💛</span>
-      </button>
     </div>`;
   }
 
@@ -128,6 +114,12 @@
   function hideRest() {
     if (refs.rest) refs.rest.classList.remove('on', 'ready', 'soon');
     document.documentElement.classList.remove('wo-lock');
+    if (BG.Scenes) BG.Scenes.stop();
+  }
+  function ensureScene(r) {
+    if (!BG.Scenes || BG.Scenes.running() || !refs.canvas) return;
+    const sc = BG.Scenes.start(refs.canvas, refs.cap, r.scene || 0);
+    refs.title.textContent = sc.title;
   }
   function updateRest() {
     const r = BG.S.rest; const el = refs.rest;
@@ -135,26 +127,33 @@
     if (!r) return hideRest();
     const now = Date.now(); const left = (r.end - now) / 1000;
     document.documentElement.classList.add('wo-lock');
+    refs.restName.textContent = r.label || '';
+    ensureScene(r);
     if (left > 0) {
-      refs.restName.textContent = r.label || '';
-      refs.restQuote.textContent = r.quote || '';
+      const p = 1 - Math.min(1, left / (r.total || 1));
+      if (BG.Scenes) BG.Scenes.setProgress(p);
       refs.restTime.textContent = BG.fmtClock(Math.ceil(left));
-      refs.ring.setAttribute('stroke-dashoffset', (RING * (1 - Math.min(1, left / (r.total || 1)))).toFixed(1));
+      refs.restBar.style.width = ((1 - p) * 100).toFixed(1) + '%';
       el.classList.add('on'); el.classList.remove('ready');
       el.classList.toggle('soon', left <= 10);
       return;
     }
-    // Time is up: fire once. Timers that ran out long ago (app was closed) are just cleared.
+    // Time is up: fire once, let the victory scene play. Timers that ran out long ago are just cleared.
     if (!r.fired) {
       if (now - r.end > 60000) { BG.S.rest = null; BG.save(); return hideRest(); }
       r.fired = now; BG.save(); BG.chime('rest');
     }
-    if (now - r.fired > 5000) { BG.S.rest = null; BG.save(); return hideRest(); }
+    if (BG.Scenes) BG.Scenes.setProgress(1);
+    if (now - r.fired > 8000) { BG.S.rest = null; BG.save(); return hideRest(); }
+    refs.restTime.textContent = '0:00'; refs.restBar.style.width = '0%';
     el.classList.add('on', 'ready'); el.classList.remove('soon');
   }
   function startRest(ex) {
     const ae = document.activeElement; if (ae && ae.blur) ae.blur();
-    BG.S.rest = { end: Date.now() + ex.rest * 1000, total: ex.rest, label: ex.name, quote: QUOTES[Math.floor(Math.random() * QUOTES.length)], fired: false };
+    const n = BG.Scenes ? BG.Scenes.list.length : 1;
+    BG.S.sceneN = ((BG.S.sceneN || 0) + 1) % n;
+    if (BG.Scenes) BG.Scenes.stop();
+    BG.S.rest = { end: Date.now() + ex.rest * 1000, total: ex.rest, label: ex.name, scene: BG.S.sceneN, fired: false };
     BG.save(); updateRest();
   }
 
@@ -186,7 +185,8 @@
       const $ = (id) => el.querySelector('#' + id);
       refs = {
         clock: $('wo-clock'), bar: $('wo-bar'), count: $('wo-count'), finish: $('wo-finish'),
-        rest: $('wo-rest'), restName: $('wo-rest-name'), restTime: $('wo-rest-time'), restQuote: $('wo-rest-quote'), ring: $('wo-rest-ring'),
+        rest: $('wo-rest'), restName: $('wo-rest-name'), restTime: $('wo-rest-time'), restBar: $('wo-rest-bar'),
+        canvas: $('wo-scene'), cap: $('wo-scene-cap'), title: $('wo-scene-title'),
       };
       updateClock(); updateProgress(); updateRest();
     },

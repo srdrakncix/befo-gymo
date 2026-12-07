@@ -73,7 +73,12 @@
     catch (e) { return fresh(); }
   }
   BG.S = load();
-  BG.save = () => { try { localStorage.setItem(KEY, JSON.stringify(BG.S)); } catch (e) {} };
+  BG.save = () => {
+    try { localStorage.setItem(KEY, JSON.stringify(BG.S)); }
+    catch (e) {
+      if (!BG._saveWarned && BG.toast) { BG._saveWarned = true; BG.toast('⚠️ Kayıt yapılamıyor. Gizli sekmede olabilirsin, normal Safari’de aç.', 5000); }
+    }
+  };
   BG.resetAll = () => { BG.S = fresh(); BG.save(); };
   BG.exportData = () => JSON.stringify(BG.S);
   BG.importData = (txt) => {
@@ -295,5 +300,7 @@
     BG.applyTheme();
     BG.go(forced && BG.views[forced] ? forced : BG.startView());
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+    // ask the browser not to evict our data (Safari can clear storage of rarely used sites)
+    try { if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {}); } catch (e) {}
   });
 })();
